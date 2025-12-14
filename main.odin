@@ -4,6 +4,32 @@ import "core:math/rand"
 import rl "vendor:raylib"
 
 // =============================================================================
+// Main
+// =============================================================================
+
+main :: proc() {
+	// Initialization (before game loop)
+	init_window()
+	defer rl.CloseWindow()
+	state := init_game_state()
+
+	// Game loop (every frame)
+	for !rl.WindowShouldClose() {
+		dt := get_frame_time()
+		update_message_timer(&state, dt)
+		handle_input(&state)
+
+		begin_drawing()
+		clear_background()
+		draw_title()
+		draw_guess(state.guess)
+		draw_controls()
+		draw_message(&state)
+		end_drawing()
+	}
+}
+
+// =============================================================================
 // Constants
 // =============================================================================
 
@@ -41,13 +67,35 @@ Game_State :: struct {
 	won:           bool,
 }
 
-init_game :: proc() -> Game_State {
+// =============================================================================
+// Initialization Procs (called before game loop)
+// =============================================================================
+
+init_window :: proc() {
+	rl.InitWindow(WIDTH, HEIGHT, "Number Guessing Game")
+}
+
+init_game_state :: proc() -> Game_State {
 	return Game_State {
 		target        = rand.int31_max(MAX_GUESS + 1),
 		guess         = 0,
 		message       = "",
 		message_timer = 0,
 		won           = false,
+	}
+}
+
+// =============================================================================
+// Update Procs (called every frame)
+// =============================================================================
+
+get_frame_time :: proc() -> f32 {
+	return rl.GetFrameTime()
+}
+
+update_message_timer :: proc(state: ^Game_State, dt: f32) {
+	if state.message_timer > 0 {
+		state.message_timer -= dt
 	}
 }
 
@@ -105,16 +153,8 @@ draw_centered_text :: proc(text: cstring, y, font_size: i32, color: rl.Color) {
 	rl.DrawText(text, x, y, font_size, color)
 }
 
-draw_game :: proc(state: ^Game_State) {
-	rl.BeginDrawing()
-	defer rl.EndDrawing()
-
+clear_background :: proc() {
 	rl.ClearBackground(rl.RAYWHITE)
-
-	draw_title()
-	draw_guess(state.guess)
-	draw_controls()
-	draw_message(state)
 }
 
 draw_title :: proc() {
@@ -138,6 +178,14 @@ draw_message :: proc(state: ^Game_State) {
 	}
 }
 
+begin_drawing :: proc() {
+	rl.BeginDrawing()
+}
+
+end_drawing :: proc() {
+	rl.EndDrawing()
+}
+
 draw_animated_message :: proc(message: cstring, timer: f32) {
 	alpha := u8(255 * (timer / MESSAGE_DURATION))
 	scale := 1.0 + (MESSAGE_DURATION - timer) * MESSAGE_SCALE_FACTOR
@@ -146,25 +194,4 @@ draw_animated_message :: proc(message: cstring, timer: f32) {
 	draw_centered_text(message, MESSAGE_Y, font_size, color)
 }
 
-// =============================================================================
-// Main
-// =============================================================================
 
-main :: proc() {
-	rl.InitWindow(WIDTH, HEIGHT, "Number Guessing Game")
-	defer rl.CloseWindow()
-
-	state := init_game()
-
-	for !rl.WindowShouldClose() {
-		dt := rl.GetFrameTime()
-
-		// Update message timer
-		if state.message_timer > 0 {
-			state.message_timer -= dt
-		}
-
-		handle_input(&state)
-		draw_game(&state)
-	}
-}
