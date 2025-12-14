@@ -4,23 +4,23 @@ import "core:math/rand"
 import rl "vendor:raylib"
 
 main :: proc() {
-	init_window()
-	defer rl.CloseWindow()
+	rl.InitWindow(WIDTH, HEIGHT, "Number Guessing Game")
 	state := init_game_state()
 
 	for !rl.WindowShouldClose() {
-		dt := get_frame_time()
-		update_message_timer(&state, dt)
+		update_message_timer(&state, rl.GetFrameTime())
 		handle_input(&state)
 
-		begin_drawing()
-		clear_background()
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.RAYWHITE)
 		draw_title()
 		draw_guess(state.guess)
 		draw_controls()
 		draw_message(&state)
-		end_drawing()
+		rl.EndDrawing()
 	}
+
+	rl.CloseWindow()
 }
 
 WIDTH :: 800
@@ -51,10 +51,6 @@ Game_State :: struct {
 	won:           bool,
 }
 
-init_window :: proc() {
-	rl.InitWindow(WIDTH, HEIGHT, "Number Guessing Game")
-}
-
 init_game_state :: proc() -> Game_State {
 	return Game_State {
 		target = rand.int31_max(MAX_GUESS + 1),
@@ -63,10 +59,6 @@ init_game_state :: proc() -> Game_State {
 		message_timer = 0,
 		won = false,
 	}
-}
-
-get_frame_time :: proc() -> f32 {
-	return rl.GetFrameTime()
 }
 
 update_message_timer :: proc(state: ^Game_State, dt: f32) {
@@ -116,10 +108,6 @@ draw_centered_text :: proc(text: cstring, y, font_size: i32, color: rl.Color) {
 	rl.DrawText(text, x, y, font_size, color)
 }
 
-clear_background :: proc() {
-	rl.ClearBackground(rl.RAYWHITE)
-}
-
 draw_title :: proc() {
 	draw_centered_text("Guess between 0-10", TITLE_Y, TITLE_FONT_SIZE, rl.DARKGRAY)
 }
@@ -139,14 +127,6 @@ draw_message :: proc(state: ^Game_State) {
 	} else if state.message_timer > 0 {
 		draw_animated_message(state.message, state.message_timer)
 	}
-}
-
-begin_drawing :: proc() {
-	rl.BeginDrawing()
-}
-
-end_drawing :: proc() {
-	rl.EndDrawing()
 }
 
 draw_animated_message :: proc(message: cstring, timer: f32) {
