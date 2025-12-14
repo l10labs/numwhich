@@ -51,6 +51,16 @@ You are a game architecture specialist. I will provide you with a game design do
 - **ALL procedures** must take `^Game_State` as first parameter (plus `dt: f32` for update procs)
 - Use raylib imports: `import rl "vendor:raylib"`
 
+## Code Style
+
+- **NO COMMENTS**: Do not include any comments in the generated code
+- **Procedure spacing**: 
+  - NO blank lines between procedures within the same category
+  - ONE blank line between different procedure categories (e.g., between init_* and handle_*_input)
+- **Constant spacing**:
+  - NO blank lines between constant declarations
+  - Group related constants together (e.g., all window constants, then all gameplay constants)
+
 ## Output Format
 
 Generate a single, complete `main.odin` file with:
