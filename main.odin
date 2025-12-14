@@ -3,17 +3,11 @@ package main
 import "core:math/rand"
 import rl "vendor:raylib"
 
-// =============================================================================
-// Main
-// =============================================================================
-
 main :: proc() {
-	// Initialization (before game loop)
 	init_window()
 	defer rl.CloseWindow()
 	state := init_game_state()
 
-	// Game loop (every frame)
 	for !rl.WindowShouldClose() {
 		dt := get_frame_time()
 		update_message_timer(&state, dt)
@@ -29,10 +23,6 @@ main :: proc() {
 	}
 }
 
-// =============================================================================
-// Constants
-// =============================================================================
-
 WIDTH :: 800
 HEIGHT :: 600
 
@@ -42,22 +32,16 @@ MAX_GUESS :: 10
 MESSAGE_DURATION :: 1.0
 MESSAGE_SCALE_FACTOR :: 0.3
 
-// Y positions for UI elements
 TITLE_Y :: 100
 GUESS_Y :: 220
 CONTROLS_Y :: 340
 CONFIRM_Y :: 370
 MESSAGE_Y :: 480
 
-// Font sizes
 TITLE_FONT_SIZE :: 32
 GUESS_FONT_SIZE :: 72
 CONTROLS_FONT_SIZE :: 20
 MESSAGE_FONT_SIZE :: 28
-
-// =============================================================================
-// Game State
-// =============================================================================
 
 Game_State :: struct {
 	target:        i32,
@@ -67,27 +51,19 @@ Game_State :: struct {
 	won:           bool,
 }
 
-// =============================================================================
-// Initialization Procs (called before game loop)
-// =============================================================================
-
 init_window :: proc() {
 	rl.InitWindow(WIDTH, HEIGHT, "Number Guessing Game")
 }
 
 init_game_state :: proc() -> Game_State {
 	return Game_State {
-		target        = rand.int31_max(MAX_GUESS + 1),
-		guess         = 0,
-		message       = "",
+		target = rand.int31_max(MAX_GUESS + 1),
+		guess = 0,
+		message = "",
 		message_timer = 0,
-		won           = false,
+		won = false,
 	}
 }
-
-// =============================================================================
-// Update Procs (called every frame)
-// =============================================================================
 
 get_frame_time :: proc() -> f32 {
 	return rl.GetFrameTime()
@@ -107,25 +83,16 @@ reset_game :: proc(state: ^Game_State) {
 	state.won = false
 }
 
-// =============================================================================
-// Input Handling
-// =============================================================================
-
 handle_input :: proc(state: ^Game_State) {
-	// Adjust guess with arrow keys
 	if rl.IsKeyPressed(.LEFT) && state.guess > MIN_GUESS {
 		state.guess -= 1
 	}
 	if rl.IsKeyPressed(.RIGHT) && state.guess < MAX_GUESS {
 		state.guess += 1
 	}
-
-	// Submit guess with space
 	if rl.IsKeyPressed(.SPACE) && !state.won {
 		check_guess(state)
 	}
-
-	// Restart game with R
 	if rl.IsKeyPressed(.R) && state.won {
 		reset_game(state)
 	}
@@ -143,10 +110,6 @@ check_guess :: proc(state: ^Game_State) {
 		state.won = true
 	}
 }
-
-// =============================================================================
-// Rendering
-// =============================================================================
 
 draw_centered_text :: proc(text: cstring, y, font_size: i32, color: rl.Color) {
 	x := (WIDTH - rl.MeasureText(text, font_size)) / 2
@@ -193,5 +156,4 @@ draw_animated_message :: proc(message: cstring, timer: f32) {
 	color := rl.Color{200, 0, 0, alpha}
 	draw_centered_text(message, MESSAGE_Y, font_size, color)
 }
-
 
