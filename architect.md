@@ -54,12 +54,17 @@ You are a game architecture specialist. I will provide you with a game design do
 ## Code Style
 
 - **NO COMMENTS**: Do not include any comments in the generated code
+- **Naming conventions**:
+  - Structs and enums: `CapitalCamelCase` (e.g., `GameState`, `GameView`, `PlayerStats`)
+  - Procedures: `snake_case` (e.g., `update_player`, `draw_ui`, `handle_input`)
 - **Procedure spacing**: 
   - NO blank lines between procedures within the same category
   - ONE blank line between different procedure categories (e.g., between init_* and handle_*_input)
 - **Constant spacing**:
   - NO blank lines between constant declarations
   - Group related constants together (e.g., all window constants, then all gameplay constants)
+- **Compilation**: The generated `main.odin` must always compile without errors
+- **Game view**: `GameView` enum should be separate from `GameState` struct and initialized to `.MainMenu`
 
 ## Output Format
 
